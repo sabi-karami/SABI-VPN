@@ -53,6 +53,7 @@ def find(text, whole=False):
 
 
 def give_up(why):
+    print('the phone:', adb('ping -c 1 -W 5 example.com 2>&1 | head -2; toybox nc --help 2>&1 | head -20; ip rule | head -20'))
     shot('gave-up')
     print(sh('adb logcat -d -t 2000 | grep -i sabi | tail -40', ok=False)[-5000:])
     raise SystemExit(f"{why}; on screen: {[n.get('text') for n in nodes() if n.get('text')]}")
@@ -140,17 +141,38 @@ time.sleep(3)
 shot('connected')
 if 'tun' not in adb('ip addr'):
     give_up('connected, with no tunnel interface')
-last = 'nothing'
+
+
+def fetch():
+    # No curl on this Android; a plain request is enough, and it asks DNS too.
+    # Its nc leaves when stdin ends, so stdin is held open for the answer.
+    return adb('(printf "GET / HTTP/1.0\\r\\nHost: example.com\\r\\n\\r\\n"; sleep 6) | nc -w 15 example.com 80 2>&1 | head -c 400')
+
+
 for _ in range(5):
-    last = adb('curl -s -m 20 -o /dev/null -w %{http_code} https://example.com/')
-    if last == '200':
+    last = fetch()
+    if last.startswith('HTTP/1'):
         break
-if last != '200':
+    time.sleep(2)
+else:
     give_up(f'connected, and carried {last!r}')
-print('ok   carries traffic')
-if 'ss' not in sh('sudo journalctl -u gost --since "-2 min" --no-pager', ok=False):
-    give_up('the server saw nothing of it')
-print('ok   and the server saw it')
+print('ok   carries traffic', flush=True)
+# With the server gone the same request must fail: it was the server that
+# carried it, and nothing slips out beside the tunnel.
+sh('sudo systemctl stop gost')
+time.sleep(2)
+last = fetch()
+sh('sudo systemctl start gost')
+if last.startswith('HTTP/1'):
+    give_up('the server was stopped, and a request still got out')
+print('ok   nothing gets out past a stopped server', flush=True)
+for _ in range(10):
+    time.sleep(3)
+    if fetch().startswith('HTTP/1'):
+        break
+else:
+    give_up('the server came back, and the phone did not')
+print('ok   picks up again when the server is back', flush=True)
 crashed()
 
 tap(wait('Disconnect', whole=True))
