@@ -100,10 +100,6 @@ sh('adb install -r ' + glob.glob(sys.argv[1] + '/*.apk')[0])
 app = next(p.split(':')[1] for p in adb('pm list packages com.sabi.vpn').split() if ':' in p)
 # What the person says yes to in Android's own dialog.
 adb(f'appops set {app} ACTIVATE_VPN allow')
-# Typed as from a hardware keyboard: through the one on screen a key of this
-# length arrives a word at a time, long after the next tap.
-for ime in adb('ime list -s').split():
-    adb(f'ime disable {ime}')
 adb('logcat -c')
 adb(f'am start -W -n {app}/com.sabi.vpn.MainActivity')
 n = wait('Skip')
@@ -114,6 +110,18 @@ shot('welcome')
 tap(n)
 wait('Your own tunnel')
 scroll_to('Save', whole=True)
+field = next(n for n in nodes() if n.get('class') == 'android.widget.EditText')
+tap(field)
+time.sleep(2)
+adb('input swipe 500 1100 500 700 300')
+time.sleep(1)
+shot('keyboard')
+adb('input keyevent 4')
+time.sleep(1)
+# Typed as from a hardware keyboard: through the one on screen a key of this
+# length arrives a word at a time, long after the next tap.
+for ime in adb('ime list -s').split():
+    adb(f'ime disable {ime}')
 field = next(n for n in nodes() if n.get('class') == 'android.widget.EditText')
 tap(field)
 for i in range(0, len(key), 60):
@@ -139,7 +147,7 @@ tap(wait('Connect', whole=True))
 wait('Disconnect', whole=True)
 time.sleep(3)
 shot('connected')
-if 'tun' not in adb('ip addr'):
+if 'tun0' not in adb('ip addr'):
     give_up('connected, with no tunnel interface')
 
 
@@ -178,7 +186,7 @@ crashed()
 tap(wait('Disconnect', whole=True))
 wait('Connect', whole=True)
 time.sleep(2)
-if 'tun' in adb('ip addr'):
+if 'tun0' in adb('ip addr'):
     give_up('disconnected, and the interface is still there')
 print('ok   disconnects')
 shot('disconnected')
