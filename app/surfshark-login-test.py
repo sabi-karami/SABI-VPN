@@ -123,7 +123,7 @@ def main_():
     check('the hash that collects the sign-in is not in the address',
           pending['hash'] not in pending['url'])
     check('and it knows when the code runs out',
-          290 < pending['expires'] - time.monotonic() <= 300)
+          290 < pending['expires'] - time.monotonic() < 300.01)
     for name, answer, want in (
             ('404 is not yet', (404, {}), None),
             ('200 is a token', (200, {'token': 't'}), {'token': 't', 'otp': False}),

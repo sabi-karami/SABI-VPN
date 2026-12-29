@@ -125,6 +125,18 @@ SBCFG=/etc/sing-box/config.json
 SITE="/etc/nginx/sites-available/relay-${DOMAIN}.conf"
 
 say() { printf '\n=== %s\n' "$*"; }
+
+# nginx may be installed and stopped, which a plain reload refuses; and when it
+# will not start, what it said is what the person needs to see.
+nginx_up() {
+  nginx -t 2>/dev/null >&2 || { nginx -t; return 1; }
+  systemctl enable nginx >/dev/null 2>&1 || true
+  if ! systemctl reload-or-restart nginx; then
+    journalctl -u nginx -n 20 --no-pager >&2 || true
+    echo "nginx would not start - see above; is something else on its port?" >&2
+    return 1
+  fi
+}
 # Nothing is unpacked or run until it is the file that was checked.
 verify() {  # $1 = file, $2 = sha256
   if ! printf '%s  %s\n' "$2" "$1" | sha256sum -c --status -; then
@@ -229,7 +241,7 @@ server {
 }
 NGX
   ln -sf "$SITE" /etc/nginx/sites-enabled/
-  nginx -t >/dev/null && systemctl reload nginx
+  nginx_up
 
   say "certificate"
   if [ ! -d "/etc/letsencrypt/live/${DOMAIN}" ]; then
@@ -284,7 +296,7 @@ NGX
 NGX
 } >> "$SITE"
 ln -sf "$SITE" /etc/nginx/sites-enabled/
-nginx -t >/dev/null && { systemctl enable --now nginx >/dev/null 2>&1 || true; systemctl reload nginx; }
+nginx_up
 
 say "gost"
 # Not behind nginx: Shadowsocks is its own encryption on a bare TCP port, and
@@ -669,7 +681,7 @@ systemctl daemon-reload
 systemctl enable relay-guest-fw gost-guest sing-box-guest >/dev/null 2>&1
 systemctl restart relay-guest-fw
 systemctl restart gost-guest sing-box-guest
-nginx -t >/dev/null && systemctl reload nginx
+nginx_up
 if command -v ufw >/dev/null 2>&1 && ufw status 2>/dev/null | grep -q '^Status: active'; then
   ufw allow "${GPORT}/tcp" >/dev/null; ufw allow "${GKPORT}/tcp" >/dev/null
 fi
