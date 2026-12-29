@@ -99,6 +99,10 @@ sh('adb install -r ' + glob.glob(sys.argv[1] + '/*.apk')[0])
 app = next(p.split(':')[1] for p in adb('pm list packages com.sabi.vpn').split() if ':' in p)
 # What the person says yes to in Android's own dialog.
 adb(f'appops set {app} ACTIVATE_VPN allow')
+# Typed as from a hardware keyboard: through the one on screen a key of this
+# length arrives a word at a time, long after the next tap.
+for ime in adb('ime list -s').split():
+    adb(f'ime disable {ime}')
 adb('logcat -c')
 adb(f'am start -W -n {app}/com.sabi.vpn.MainActivity')
 n = wait('Skip')
@@ -111,10 +115,14 @@ wait('Your own tunnel')
 scroll_to('Save', whole=True)
 field = next(n for n in nodes() if n.get('class') == 'android.widget.EditText')
 tap(field)
-adb(f'input text {key}')
-time.sleep(2)
-adb('input keyevent 111')
-time.sleep(1)
+for i in range(0, len(key), 60):
+    adb(f'input text {key[i:i + 60]}')
+for _ in range(20):
+    if find(key, whole=True) is not None:
+        break
+    time.sleep(1)
+else:
+    give_up('the key was not typed whole')
 tap(scroll_to('Save', whole=True))
 wait('Set up for 10.0.2.2')
 shot('key-saved')

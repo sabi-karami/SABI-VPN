@@ -856,7 +856,8 @@ private fun Connection(core: SabiVpnCore, tunnel: TunnelPlan, allowLan: Boolean)
             tunnel.ready -> "ready"
             else -> "not set"
         }, pillGood = tunnel.ready) {
-        Field(domain, { domain = it }, "Server IP, domain or relay:// key", mono = true)
+        Field(domain, { domain = it }, "Server IP, domain or relay:// key", mono = true,
+            keyboard = androidx.compose.ui.text.input.KeyboardType.Uri)
         Spacer(Modifier.height(8.dp))
         Field(password, { password = it },
             if (tunnel.hasPassword) "Tunnel password (saved)" else "Tunnel password (made for you)", secret = true)

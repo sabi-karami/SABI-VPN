@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -211,7 +212,9 @@ fun Sheet(
             // On a tablet the sheet stands in a column down the middle rather
             // than stretching a list of rows across the whole screen.
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-            Column(Modifier.widthIn(max = CONTENT_MAX).fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+            // The keyboard shortens the sheet, so the buttons under a field can be
+            // scrolled to while it is up.
+            Column(Modifier.widthIn(max = CONTENT_MAX).fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
                 // The desktop's bar: back in a small square, the title big,
                 // close in a ring. A kicker only where the desktop has one -
                 // the location list's SABI-VPN NETWORK - and none in settings.
