@@ -191,6 +191,8 @@ if 'tun0' in adb('ip addr'):
 print('ok   disconnects')
 shot('disconnected')
 
+# The size of a television, so the picture is of what one shows.
+adb('wm size 1080x1920; wm density 320')
 adb(f'am start -W -n {app}/com.sabi.vpn.TvActivity')
 time.sleep(8)
 shot('tv')
