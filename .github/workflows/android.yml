@@ -30,6 +30,7 @@ on:
       - 'mobile/**'
       - 'tunnel/install-server.sh'
       - '.github/workflows/android.yml'
+      - '.github/*-test.py'
   # And on every pull request into main that touches the phone, so a merge
   # is never the first time the merged result is built.
   pull_request:
@@ -39,6 +40,7 @@ on:
       - 'mobile/**'
       - 'tunnel/install-server.sh'
       - '.github/workflows/android.yml'
+      - '.github/*-test.py'
   workflow_dispatch:
     inputs:
       release:
@@ -181,3 +183,50 @@ jobs:
           name: relay-apk
           path: ${{ steps.apk.outputs.path }}
           if-no-files-found: error
+
+  # The server a person sets up for themselves, installed for real on the
+  # runner, and every way into it. Unit tests cannot tell that gost, sing-box
+  # and nginx took what the installer wrote.
+  server:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: mobile/core/go.sum
+      - name: build the relay client
+        working-directory: mobile/core
+        run: CGO_ENABLED=0 go build -o /tmp/relay-tunnel ./cmd/relay-tunnel
+      - name: install the server and use it
+        run: python3 .github/server-test.py
+
+  # The APK that was just built, opened on an emulator and connected to a
+  # server installed on the same runner.
+  phone:
+    needs: apk
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: relay-apk
+          path: apk
+      - name: let the emulator use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          arch: x86_64
+          profile: pixel_4
+          disable-animations: true
+          script: python3 .github/phone-test.py apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phone-shots
+          path: shots
+          if-no-files-found: ignore

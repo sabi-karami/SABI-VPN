@@ -856,7 +856,7 @@ private fun Connection(core: SabiVpnCore, tunnel: TunnelPlan, allowLan: Boolean)
             tunnel.ready -> "ready"
             else -> "not set"
         }, pillGood = tunnel.ready) {
-        Field(domain, { domain = it }, "Server IP or domain", mono = true)
+        Field(domain, { domain = it }, "Server IP, domain or relay:// key", mono = true)
         Spacer(Modifier.height(8.dp))
         Field(password, { password = it },
             if (tunnel.hasPassword) "Tunnel password (saved)" else "Tunnel password (made for you)", secret = true)
@@ -865,11 +865,23 @@ private fun Connection(core: SabiVpnCore, tunnel: TunnelPlan, allowLan: Boolean)
             if (tunnel.hasApiPassword) "API password (saved)" else "API password (made for you)", secret = true)
         ButtonRow {
             Btn("Save", {
-                core.saveTunnel(domain, password, api)
+                if (isKey(domain)) {
+                    // The key the installer printed is the whole server.
+                    busy = true
+                    said = null
+                    scope.launch {
+                        val r = core.importKey(domain)
+                        if (r.ok) domain = core.tunnel.value.domain
+                        said = r
+                        busy = false
+                    }
+                } else {
+                    core.saveTunnel(domain, password, api)
+                    said = Said(true, "Saved.")
+                }
                 password = ""
                 api = ""
-                said = Said(true, "Saved.")
-            }, strong = true)
+            }, strong = true, enabled = !busy)
             Btn(if (busy) "Testing…" else "Test", {
                 busy = true
                 said = null
@@ -906,9 +918,10 @@ private fun Connection(core: SabiVpnCore, tunnel: TunnelPlan, allowLan: Boolean)
         }
         ButtonRow {
             Btn("Copy the install command", {
-                val cmd = core.installCommand(domain)
+                val none = domain.isBlank() || isKey(domain)
+                val cmd = if (none) null else core.installCommand(domain)
                 said = when {
-                    domain.isBlank() -> Said(false, "Type the server's IP or domain first.")
+                    none -> Said(false, "Type the server's IP or domain first.")
                     cmd == null -> Said(false, "The installer is missing from this build.")
                     else -> { core.copy(cmd); Said(true, "Copied. Paste it on the server, then press Test.") }
                 }
@@ -922,6 +935,9 @@ private fun Connection(core: SabiVpnCore, tunnel: TunnelPlan, allowLan: Boolean)
         }
     }
 }
+
+/** A key from install-server.sh, rather than an address or a name. */
+private fun isKey(text: String) = text.trim().startsWith("relay://", ignoreCase = true)
 
 // -- servers ---------------------------------------------------------------------
 

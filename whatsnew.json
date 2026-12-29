@@ -1,6 +1,26 @@
 [
   {
     "platform": "android",
+    "version": "0.5.1",
+    "date": "2026-12-29",
+    "items": [
+      "Your own server works on the phone by itself, with no provider account. Choose My own server, paste the relay:// key and press Save.",
+      "Server + exit checks the certificate of the Surfshark or NordVPN server before it sends your account to it. A made-up certificate is refused.",
+      "The installer for your own server checks every program it downloads before it runs it. Run it with --guest to get a separate link for other people, which cannot change your server.",
+      "Links made for other devices carry your server's certificate, so newer V2Ray apps can check they reached your server."
+    ]
+  },
+  {
+    "platform": "desktop",
+    "version": "0.5.1",
+    "date": "2026-12-29",
+    "items": [
+      "Server + exit checks the certificate of the Surfshark or NordVPN server before it sends your account to it. A made-up certificate is refused.",
+      "The installer for your own server checks every program it downloads before it runs it. Run it with --guest to get a separate link for other people, which cannot change your server."
+    ]
+  },
+  {
+    "platform": "android",
     "version": "0.5.0",
     "date": "2026-12-27",
     "items": [

@@ -3456,7 +3456,7 @@ class SabiVpnCore(private val app: Application) {
         for (s in pinned) asked.put(JSONObject().put("k", s.k).put("name", slotName(s.name)))
         val made = try {
             JSONArray(Relay.exportLinksJSON(domain, tunnelPort(), edgeList().firstOrNull().orEmpty(), id,
-                asked.toString(), ssJson()))
+                asked.toString(), ssJson(), prefs.getString("tunnelPin", "").orEmpty()))
         } catch (e: Exception) {
             return Said.no(e.message ?: "The links could not be made.")
         }

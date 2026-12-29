@@ -82,14 +82,15 @@ func PersistServer(cfg *ServerConfig, apiPassword string, timeoutMs int) error {
 //	slots     JSON: [{"k":0,"name":"SABI-VPN · server"}, {"k":1,"name":"SABI-VPN · Germany"}]
 //	ss        JSON of the key's ss object, or "" - the server's own slot
 //	          gets a Shadowsocks link too when it is given
+//	pin       its certificate's SHA-256, or ""
 //
 // Returns JSON: [{"k","name","vless","vmess","ss"?}].
-func ExportLinksJSON(host string, port int, edge, exportID, slots, ss string) (string, error) {
+func ExportLinksJSON(host string, port int, edge, exportID, slots, ss, pin string) (string, error) {
 	var list []core.ExportSlot
 	if err := json.Unmarshal([]byte(slots), &list); err != nil {
 		return "", errors.New("the slots are not a list: " + err.Error())
 	}
-	srv := core.ExportServer{Host: host, Port: port, Edge: edge, ID: exportID}
+	srv := core.ExportServer{Host: host, Port: port, Edge: edge, ID: exportID, Pin: pin}
 	if ss != "" {
 		var s core.RelayKeySS
 		if err := json.Unmarshal([]byte(ss), &s); err == nil && s.Password != "" && s.Port > 0 {

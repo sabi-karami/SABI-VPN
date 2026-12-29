@@ -86,6 +86,7 @@ type ExportServer struct {
 	// up on a line that lies about it. Empty to use the name.
 	Edge string
 	ID   string // the key's x.id
+	Pin  string // its certificate's SHA-256, for a server by address
 	SS   *RelayKeySS
 }
 
@@ -106,7 +107,7 @@ func ExportLinks(srv ExportServer, slots []ExportSlot) ([]ExportLink, error) {
 		}
 		id := SlotUUID(srv.ID, s.K)
 		l := ExportLink{K: s.K, Name: s.Name,
-			VLESS: vlessLink(id, addr, srv.Port, srv.Host, byIP, s.Name),
+			VLESS: vlessLink(id, addr, srv.Port, srv.Host, srv.Pin, byIP, s.Name),
 			VMess: vmessLink(id, addr, srv.Port, srv.Host, byIP, s.Name)}
 		if s.K == 0 && srv.SS != nil {
 			l.SS = ssLink(srv.Host, srv.SS, s.Name)
@@ -119,9 +120,10 @@ func ExportLinks(srv ExportServer, slots []ExportSlot) ([]ExportLink, error) {
 // vlessLink is the share link most clients read: Shadowrocket, Streisand,
 // V2Box, Hiddify, v2rayNG, NekoBox, sing-box. A server by address has a
 // certificate of its own that no device will trust by itself, so the link
-// says to accept it - which is what the apps' pinning replaces, and these
-// clients have no way to pin.
-func vlessLink(id, addr string, port int, host string, byIP bool, name string) string {
+// says to accept it. It also carries the certificate's SHA-256 as pcs, which
+// clients on a current Xray hold the server to; the others ignore it and
+// accept the certificate unchecked, as they always did.
+func vlessLink(id, addr string, port int, host, pin string, byIP bool, name string) string {
 	q := url.Values{}
 	q.Set("encryption", "none")
 	q.Set("security", "tls")
@@ -129,6 +131,9 @@ func vlessLink(id, addr string, port int, host string, byIP bool, name string) s
 	q.Set("path", ExportVLESSPath)
 	if byIP {
 		q.Set("allowInsecure", "1")
+		if pin != "" {
+			q.Set("pcs", strings.ToLower(pin))
+		}
 	} else {
 		q.Set("sni", host)
 		q.Set("host", host)

@@ -106,7 +106,7 @@ func TestExitChainNamesWindscribeAndNothingElse(t *testing.T) {
 	}
 	for _, name := range []string{"de-fra.prod.surfshark.com", "de1154.proxy.nordvpn.com", "", "totallyacdn.com.evil.example"} {
 		got := tlsOf(chainBody("loc-1", "1.2.3.4:89", "u", "p", "f", name))
-		if got["secure"] != false || got["serverName"] != nil {
+		if got["secure"] != false || got["serverName"] != nil || got["caFile"] != serverRoots {
 			t.Fatalf("%q: %v", name, got)
 		}
 	}

@@ -150,7 +150,8 @@ def test_exit_chain_names_windscribe_and_nothing_else():
         body = tunnel.Tunnel._chain_body('loc-1', '1.2.3.4', 'u', 'p', 'x',
                                          89, host)
         tls = body['hops'][0]['nodes'][0]['dialer']['tls']
-        assert tls == {'secure': False}, (host, tls)
+        assert tls == {'secure': False,
+                       'caFile': '/etc/ssl/certs/ca-certificates.crt'}, (host, tls)
 
 
 if __name__ == '__main__':

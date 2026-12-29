@@ -5289,6 +5289,11 @@ def tunnel_way_in(saved, force=False, quiet=False):
 # whoever answers at that address. (Nord fails from that server either way,
 # and Surfshark keeps the no-name dial it has always used there.)
 SNI_FROM_SERVER = ('.totallyacdn.com',)
+# The server's own list of public CAs, on Debian and Ubuntu. With it and
+# secure off gost sends no name and still checks the chain, so a made-up
+# certificate is refused before the password is sent (2026-12-29, gost 3.3.0).
+# The name on it goes unchecked: gost cannot do that without sending it.
+SERVER_ROOTS = '/etc/ssl/certs/ca-certificates.crt'
 
 
 def exit_chain_tls(host):
@@ -5298,7 +5303,7 @@ def exit_chain_tls(host):
     host = (host or '').strip().lower().rstrip('.')
     if host.endswith(SNI_FROM_SERVER):
         return {'secure': True, 'serverName': host}
-    return {'secure': False}
+    return {'secure': False, 'caFile': SERVER_ROOTS}
 
 
 def tunnel_set_exit(saved, ip, user, password, name='current', host=''):

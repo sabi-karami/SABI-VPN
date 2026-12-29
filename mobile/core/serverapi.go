@@ -71,8 +71,20 @@ func setChain(host string, port int, apiPassword, pin, chain, exitIP, user, pass
 // Surfshark keeps the no-name dial.
 var sniFromServer = []string{".totallyacdn.com"}
 
+// serverRoots is the server's own list of public CAs: where Debian and Ubuntu,
+// which are what the installer runs on, keep it.
+const serverRoots = "/etc/ssl/certs/ca-certificates.crt"
+
 // exitChainTLS is the tls block of an exit-chain node whose certificate
 // serves tlsName.
+//
+// An exit that cannot be named still has its certificate checked, up to a
+// public CA. gost does that when it is given a caFile with secure off: it
+// sends no name and verifies the chain (measured 2026-12-29 with gost 3.3.0:
+// Surfshark and Nord go through, a self-signed proxy is refused before the
+// account's password is sent). It cannot also check whose name is on it
+// without sending that name, so this stops a made-up certificate, not a real
+// one issued for somebody else.
 func exitChainTLS(tlsName string) map[string]any {
 	n := strings.TrimSuffix(strings.ToLower(strings.TrimSpace(tlsName)), ".")
 	for _, suffix := range sniFromServer {
@@ -80,7 +92,7 @@ func exitChainTLS(tlsName string) map[string]any {
 			return map[string]any{"secure": true, "serverName": n}
 		}
 	}
-	return map[string]any{"secure": false}
+	return map[string]any{"secure": false, "caFile": serverRoots}
 }
 
 // ChainJSON is one chain as the server has it now, for putting back later -

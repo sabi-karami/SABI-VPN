@@ -3,6 +3,13 @@
 #
 #   ./install-server.sh <ip-or-domain> [--password P] [--api-password A]
 #                       [--port N] [--ss-port N] [--no-ss] [--slots N]
+#                       [--guest] [--new-guest] [--guest-port N]
+#                       [--guest-key-port N] [--guest-sni NAME]
+#
+# --guest adds a second, separate way in for other people. It has its own
+# passwords, runs as its own unprivileged user, cannot reach this server's
+# API or private network, and can be replaced (--new-guest) without touching
+# the owner's key. It is off unless asked for.
 #
 # Or straight from the latest release, as Settings -> Upstream relay server
 # in the apps shows it:
@@ -60,6 +67,11 @@ TLSPORT=443
 SSPORT=8388
 WITH_SS=1
 SLOTS=8
+WITH_GUEST=0
+NEW_GUEST=0
+GPORT=8443
+GKPORT=2083
+GSNI=www.microsoft.com
 while [ $# -gt 0 ]; do
   case "$1" in
     --password)     NEWPW="${2:-}"; shift 2 ;;
@@ -68,6 +80,11 @@ while [ $# -gt 0 ]; do
     --ss-port)      SSPORT="${2:-}"; shift 2 ;;
     --no-ss)        WITH_SS=0; shift ;;
     --slots)        SLOTS="${2:-}"; shift 2 ;;
+    --guest)          WITH_GUEST=1; shift ;;
+    --new-guest)      WITH_GUEST=1; NEW_GUEST=1; shift ;;
+    --guest-port)     GPORT="${2:-}"; shift 2 ;;
+    --guest-key-port) GKPORT="${2:-}"; shift 2 ;;
+    --guest-sni)      GSNI="${2:-}"; shift 2 ;;
     -*) echo "unknown option: $1" >&2; exit 1 ;;
     *)  DOMAIN="$1"; shift ;;
   esac
@@ -79,6 +96,11 @@ done
   || { echo "--slots wants a number from 0 to 32" >&2; exit 1; }
 [[ "$SSPORT" =~ ^[0-9]+$ ]] && [ "$SSPORT" -ge 1 ] && [ "$SSPORT" -le 65534 ] \
   || { echo "--ss-port wants a number from 1 to 65534" >&2; exit 1; }
+for p in "$GPORT" "$GKPORT"; do
+  [[ "$p" =~ ^[0-9]+$ ]] && [ "$p" -ge 1024 ] && [ "$p" -le 65535 ] \
+    || { echo "guest ports want a number from 1024 to 65535" >&2; exit 1; }
+done
+[[ "$GSNI" =~ ^[A-Za-z0-9.-]+$ ]] || { echo "--guest-sni wants a host name" >&2; exit 1; }
 # The exit port is always the one after, so a key never has to say both and
 # a person reading a firewall rule can see they belong together.
 SSXPORT=$((SSPORT + 1))
@@ -90,6 +112,9 @@ IS_IP=0
 if [[ "$DOMAIN" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then IS_IP=1; fi
 
 GOST_VER=3.3.0
+# SHA-256 of the exact archives below. Change these with the versions.
+GOST_SHA=676fb7f78d267b6ae73df719c0c7f2b565dde7147da935cfafbc1e1da558b6d5
+SB_SHA=2375de6999f4f56ab46b4fc5ddf26a6aba1d3e61a0f4e7ddec2f4690457d5f63
 # The phone's half. gost carries the desktop, but no phone client speaks a
 # proxy over WebSocket - sing-box's own `http` outbound has a path field and
 # it is the path of an HTTP request, not an upgrade - so the same server also
@@ -100,20 +125,28 @@ SBCFG=/etc/sing-box/config.json
 SITE="/etc/nginx/sites-available/relay-${DOMAIN}.conf"
 
 say() { printf '\n=== %s\n' "$*"; }
+# Nothing is unpacked or run until it is the file that was checked.
+verify() {  # $1 = file, $2 = sha256
+  if ! printf '%s  %s\n' "$2" "$1" | sha256sum -c --status -; then
+    echo "$1 does not match its expected SHA-256 - stopping" >&2
+    rm -f "$1"; exit 1
+  fi
+}
 
 say "packages"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
 if [ "$IS_IP" = 1 ]; then
-  apt-get install -y -qq nginx curl openssl >/dev/null
+  apt-get install -y -qq nginx curl openssl ca-certificates >/dev/null
 else
-  apt-get install -y -qq nginx certbot curl >/dev/null
+  apt-get install -y -qq nginx certbot curl ca-certificates >/dev/null
 fi
 
 say "gost ${GOST_VER}"
 if [ "$(gost -V 2>/dev/null | grep -o "v${GOST_VER}" || true)" != "v${GOST_VER}" ]; then
   curl -fsSL -o /tmp/gost.tgz \
     "https://github.com/go-gost/gost/releases/download/v${GOST_VER}/gost_${GOST_VER}_linux_amd64.tar.gz"
+  verify /tmp/gost.tgz "$GOST_SHA"
   tar xzf /tmp/gost.tgz -C /tmp gost
   install -m755 /tmp/gost /usr/local/bin/gost
   rm -f /tmp/gost.tgz /tmp/gost
@@ -124,6 +157,7 @@ say "sing-box ${SB_VER}"
 if ! sing-box version 2>/dev/null | head -1 | grep -q "${SB_VER}"; then
   curl -fsSL -o /tmp/sb.tgz \
     "https://github.com/SagerNet/sing-box/releases/download/v${SB_VER}/sing-box-${SB_VER}-linux-amd64.tar.gz"
+  verify /tmp/sb.tgz "$SB_SHA"
   tar xzf /tmp/sb.tgz -C /tmp
   install -m755 "/tmp/sing-box-${SB_VER}-linux-amd64/sing-box" /usr/local/bin/sing-box
   rm -rf /tmp/sb.tgz "/tmp/sing-box-${SB_VER}-linux-amd64"
@@ -297,7 +331,7 @@ for k in $(seq 1 "$SLOTS"); do
                 password: \"${SSP}\"
             dialer:
               type: tls
-              tls: {secure: false}
+              tls: {secure: false, caFile: /etc/ssl/certs/ca-certificates.crt}
 "
 done
 cat > "$CFG" <<YAML
@@ -341,7 +375,7 @@ chains:
                 password: "${SSP}"
             dialer:
               type: tls
-              tls: {secure: false}
+              tls: {secure: false, caFile: /etc/ssl/certs/ca-certificates.crt}
 ${LOC_CHAINS}
 
 log:
@@ -493,6 +527,155 @@ else
 fi
 printf '%s\n' "$KEY" > /etc/relay/key
 chmod 600 /etc/relay/key
+
+
+if [ "$WITH_GUEST" = 1 ]; then
+say "guest access"
+apt-get install -y -qq nftables python3 openssl >/dev/null
+G=/etc/relay-guest
+id relayguest >/dev/null 2>&1 || useradd --system --user-group --no-create-home --shell /usr/sbin/nologin relayguest
+install -d -m750 -o root -g relayguest "$G"
+if [ "$NEW_GUEST" = 1 ]; then rm -f "$G/pw" "$G/uuid" "$G/reality" "$G/sid"; fi
+( umask 077
+  [ -s "$G/pw" ]      || newpw > "$G/pw"
+  [ -s "$G/uuid" ]    || sing-box generate uuid > "$G/uuid"
+  [ -s "$G/reality" ] || sing-box generate reality-keypair > "$G/reality"
+  [ -s "$G/sid" ]     || openssl rand -hex 8 > "$G/sid" )
+GCERT=/etc/relay/cert.pem; GCKEY=/etc/relay/key.pem
+if [ "$IS_IP" != 1 ]; then
+  GCERT="/etc/letsencrypt/live/${DOMAIN}/fullchain.pem"
+  GCKEY="/etc/letsencrypt/live/${DOMAIN}/privkey.pem"
+fi
+
+# What the guest processes may open: the internet and the name resolver.
+# Not this machine, not its private network, not the cloud's metadata.
+cat > "$G/fw.nft" <<'NFT'
+table inet relay_guest
+delete table inet relay_guest
+table inet relay_guest {
+  chain out {
+    type filter hook output priority 0; policy accept;
+    meta skuid != relayguest accept
+    ct state established,related accept
+    ip daddr 127.0.0.53 meta l4proto { tcp, udp } th dport 53 accept
+    ip daddr { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16, 224.0.0.0/4 } reject
+    ip6 daddr { ::1, fc00::/7, fe80::/10, ff00::/8 } reject
+    tcp dport 25 reject
+  }
+}
+NFT
+
+HOST="$DOMAIN" PIN="$PIN" GPORT="$GPORT" GKPORT="$GKPORT" GSNI="$GSNI" G="$G" python3 - <<'PY'
+import base64, json, os
+e = os.environ
+g = e['G']
+rd = lambda n: open(f'{g}/{n}').read().strip()
+def put(path, text):
+    with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), 'w') as f:
+        f.write(text)
+pw, uid, sid = rd('pw'), rd('uuid'), rd('sid')
+pair = dict(l.split(': ') for l in rd('reality').splitlines())
+sni = e['GSNI']
+put(f'{g}/sing-box.json', json.dumps({
+    'log': {'level': 'warn', 'timestamp': True},
+    # Named outright: 'local' finds the network's own resolver and asks that
+    # instead, which is on the private side the firewall shuts.
+    'dns': {'servers': [{'type': 'udp', 'tag': 'stub', 'server': '127.0.0.53'}]},
+    'inbounds': [{
+        'type': 'vless', 'tag': 'guest', 'listen': '::',
+        'listen_port': int(e['GPORT']),
+        'users': [{'name': 'guest', 'uuid': uid, 'flow': 'xtls-rprx-vision'}],
+        'tls': {'enabled': True, 'server_name': sni, 'reality': {
+            'enabled': True, 'handshake': {'server': sni, 'server_port': 443},
+            'private_key': pair['PrivateKey'], 'short_id': [sid]}}}],
+    'outbounds': [{'type': 'direct', 'tag': 'out'}],
+    'route': {'final': 'out', 'default_domain_resolver': 'stub'}}, indent=2))
+put(f'{g}/gost.yaml', f"""services:
+  - name: guest
+    addr: "127.0.0.1:10020"
+    handler: {{type: http, auth: {{username: relay, password: {pw}}}}}
+    listener: {{type: mws, metadata: {{path: /gw}}}}
+  - name: guest-bulk
+    addr: "127.0.0.1:10022"
+    handler: {{type: http, auth: {{username: relay, password: {pw}}}}}
+    listener: {{type: ws, metadata: {{path: /gwb}}}}
+log:
+  level: warn
+""")
+# The apps refuse a key with no API password, so this carries a word that
+# opens nothing.
+key = {'v': 1, 'host': e['HOST'], 'pin': e['PIN'], 'pw': pw,
+       'apw': 'shared', 'port': int(e['GKPORT'])}
+raw = json.dumps(key, separators=(',', ':')).encode()
+put('/etc/relay/guest.key', 'relay://' + base64.urlsafe_b64encode(raw).decode().rstrip('=') + '\n')
+put('/etc/relay/guest.link',
+    f"vless://{uid}@{e['HOST']}:{e['GPORT']}?encryption=none&flow=xtls-rprx-vision"
+    f"&security=reality&sni={sni}&fp=chrome&pbk={pair['PublicKey']}&sid={sid}&type=tcp#SABI-VPN-guest\n")
+PY
+chown root:relayguest "$G/sing-box.json" "$G/gost.yaml"
+chmod 640 "$G/sing-box.json" "$G/gost.yaml"
+sing-box check -c "$G/sing-box.json"
+
+GSITE=/etc/nginx/sites-available/relay-guest.conf
+{
+  cat <<NGX
+server {
+    listen ${GKPORT} ssl;
+    listen [::]:${GKPORT} ssl;
+    server_name ${DOMAIN};
+    ssl_certificate     ${GCERT};
+    ssl_certificate_key ${GCKEY};
+
+NGX
+  ws_block gw  10020
+  ws_block gwb 10022
+  printf '    location / { return 404; }\n}\n'
+} > "$GSITE"
+ln -sf "$GSITE" /etc/nginx/sites-enabled/
+
+cat > /etc/systemd/system/relay-guest-fw.service <<UNIT
+[Unit]
+Description=SABI-VPN guests: what they may reach
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f $G/fw.nft
+[Install]
+WantedBy=multi-user.target
+UNIT
+guest_unit() {  # $1 = name, $2 = command
+cat > "/etc/systemd/system/$1.service" <<UNIT
+[Unit]
+Description=SABI-VPN guests ($1)
+Requires=relay-guest-fw.service
+After=network.target relay-guest-fw.service
+[Service]
+User=relayguest
+ExecStart=$2
+Restart=always
+RestartSec=2
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+LimitNOFILE=65536
+[Install]
+WantedBy=multi-user.target
+UNIT
+}
+guest_unit gost-guest "/usr/local/bin/gost -C $G/gost.yaml"
+guest_unit sing-box-guest "/usr/local/bin/sing-box run -c $G/sing-box.json"
+systemctl daemon-reload
+systemctl enable relay-guest-fw gost-guest sing-box-guest >/dev/null 2>&1
+systemctl restart relay-guest-fw
+systemctl restart gost-guest sing-box-guest
+nginx -t >/dev/null && systemctl reload nginx
+if command -v ufw >/dev/null 2>&1 && ufw status 2>/dev/null | grep -q '^Status: active'; then
+  ufw allow "${GPORT}/tcp" >/dev/null; ufw allow "${GKPORT}/tcp" >/dev/null
+fi
+echo "  for other people:  cat /etc/relay/guest.link   (any V2Ray client)"
+echo "                     cat /etc/relay/guest.key    (SABI-VPN)"
+fi
 
 say "result"
 for unit in gost sing-box; do printf '  %-9s %s

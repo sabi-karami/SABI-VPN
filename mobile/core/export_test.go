@@ -79,7 +79,7 @@ func TestExportLinksByName(t *testing.T) {
 }
 
 func TestExportLinksByAddress(t *testing.T) {
-	links, err := ExportLinks(ExportServer{Host: "203.0.113.7", Edge: "104.16.1.2", ID: "x1"},
+	links, err := ExportLinks(ExportServer{Host: "203.0.113.7", Edge: "104.16.1.2", ID: "x1", Pin: "ABCD"},
 		[]ExportSlot{{2, "SABI-VPN · France"}})
 	if err != nil {
 		t.Fatal(err)
@@ -87,7 +87,7 @@ func TestExportLinksByAddress(t *testing.T) {
 	u, _ := url.Parse(links[0].VLESS)
 	// No Cloudflare in front of an address, and no name to vouch for: the
 	// address itself, and its own certificate accepted.
-	if u.Host != "203.0.113.7:443" || u.Query().Get("allowInsecure") != "1" || u.Query().Get("sni") != "" {
+	if u.Host != "203.0.113.7:443" || u.Query().Get("allowInsecure") != "1" || u.Query().Get("sni") != "" || u.Query().Get("pcs") != "abcd" {
 		t.Errorf("vless by address: %s", links[0].VLESS)
 	}
 }
