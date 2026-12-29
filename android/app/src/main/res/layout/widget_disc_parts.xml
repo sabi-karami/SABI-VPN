@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The flag, and the ring over it: at rest, or turning (dark page, light page). -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+    <ViewFlipper android:id="@+id/widget_flags" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:inAnimation="@anim/widget_flag_in" android:outAnimation="@anim/widget_flag_out"
+        android:animateFirstView="false" android:importantForAccessibility="noHideDescendants">
+        <ImageView android:id="@+id/widget_flag_a" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+        <ImageView android:id="@+id/widget_flag_b" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+    </ViewFlipper>
+    <!-- No entrance: at rest it is the same child for on and for off, and a
+         flipper plays its entrance for the child it is already showing. -->
+    <ViewFlipper android:id="@+id/widget_rings" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:animateFirstView="false" android:importantForAccessibility="noHideDescendants">
+        <include layout="@layout/widget_line" />
+        <ProgressBar android:layout_width="match_parent" android:layout_height="match_parent"
+            android:minWidth="0dp" android:minHeight="0dp" android:maxWidth="400dp" android:maxHeight="400dp"
+            android:indeterminate="true" android:indeterminateOnly="true"
+            android:indeterminateDrawable="@drawable/widget_turn" android:indeterminateTint="#FFC761" android:importantForAccessibility="no" />
+        <ProgressBar android:layout_width="match_parent" android:layout_height="match_parent"
+            android:minWidth="0dp" android:minHeight="0dp" android:maxWidth="400dp" android:maxHeight="400dp"
+            android:indeterminate="true" android:indeterminateOnly="true"
+            android:indeterminateDrawable="@drawable/widget_turn" android:indeterminateTint="#B7791F" android:importantForAccessibility="no" />
+    </ViewFlipper>
+</merge>

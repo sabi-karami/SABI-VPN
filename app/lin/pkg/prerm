@@ -1,0 +1,22 @@
+#!/bin/sh
+set -e
+
+case "$1" in
+    remove)
+        # A block or an adapter with nothing left to lift it would leave the
+        # machine offline.
+        nft delete table inet relay_hold 2>/dev/null || true
+        rm -f /run/sabi-vpn/held
+        if [ -r /run/sabi-vpn/lock ]; then
+            pid=$(tr -dc 0-9 < /run/sabi-vpn/lock)
+            if [ -n "$pid" ] \
+                && tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null \
+                    | grep -q /usr/lib/sabi-vpn/sabi-vpn-root; then
+                kill "$pid" 2>/dev/null || true
+                sleep 4
+            fi
+        fi
+        rm -rf /usr/lib/sabi-vpn/bin
+        ;;
+esac
+exit 0

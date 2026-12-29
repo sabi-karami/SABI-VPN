@@ -1,0 +1,148 @@
+[
+  {
+    "platform": "android",
+    "version": "0.5.0",
+    "date": "2026-12-27",
+    "items": [
+      "SABI-VPN runs on televisions now: Android TV and Google TV, TV boxes, and Fire TV sticks with Fire OS. It is the same APK as the phone's, with screens made for a remote.",
+      "The TV shows the country you connect to as the land it is, with its mountains, its coast and your server's town. It is dark until you are connected. Then the light comes up from that town.",
+      "Accounts come to the TV from the phone: the TV shows a code, the phone scans it, and SABI-VPN on the phone asks what to send. Proton VPN needs one more sign-in on the phone, for the TV. It works without a shared Wi-Fi too: use Settings, Link a TV.",
+      "On the TV, OK on a country, a city or a server connects to it. It can also connect by itself after a restart or standby, or when SABI-VPN opens. Those are off until you turn them on in Settings, This TV. Quick connect is a row of cards on the TV's home screen.",
+      "Share this connection says what to type on an iPhone, an Android phone, a PC, a Mac or in Telegram. There is no password: SABI-VPN asks about each new device, and you allow it or not. A TV can share with the whole home too.",
+      "Servers can be fetched with no other VPN on. When Surfshark, Windscribe or NordVPN does not answer on your line, SABI-VPN uses its own list of their servers. An account that already works, such as Firefox VPN, is used to reach the others.",
+      "Proton VPN works in SABI-VPN, with a free or a paid account. On a filtered line it needs another account that works first. Surfshark is signed in to on its own page, with your email and password.",
+      "SABI-VPN has a home screen widget. Press the flag to connect or disconnect: the ring around it turns while it connects and closes once it is up.",
+      "Testing servers can be stopped part way: press it, and once more while it says STOP?. The servers that have answered by then are kept, fastest first. Every server now says its own town.",
+      "When nothing connects, SABI-VPN says what stopped it. A provider that turned your account away is left alone for a few minutes, with a countdown, since trying sooner only makes it longer.",
+      "Disconnect takes the VPN away at once. It used to stay up until the next thing on the phone went online. Iranian sites opens its own list, where you can search, take a line out or add your own.",
+      "The phone app has a log: errors, warnings, the main events or every connection, to read or share. Test sites opens Instagram, X and Google and writes which step failed. About has Report a problem, which leaves out passwords, accounts, addresses and sites."
+    ]
+  },
+  {
+    "platform": "desktop",
+    "version": "0.5.0",
+    "date": "2026-12-27",
+    "items": [
+      "SABI-VPN runs on Linux now: Ubuntu 24.04 and newer, with the same window. It is the .deb file on the releases page.",
+      "Share this connection has a page of its own. It shows the address and the port, and where to type them on an iPhone, an Android phone, a PC, a Mac or in Telegram.",
+      "Sharing has no password any more. SABI-VPN asks about each new device, and you allow it or not. You can remove a device at any time.",
+      "Proton VPN works in SABI-VPN, with a free or a paid account. You sign in inside the app and solve Proton's captcha there.",
+      "Surfshark is signed in to on its own page, with your email and password. The service login from its website still works too.",
+      "There is a desktop widget: a small card with the country's flag that stays over other windows. Press the flag to connect or disconnect. Turn it on in Settings, Window.",
+      "Connect when SABI-VPN opens is a new switch in Settings. It is off until you turn it on.",
+      "Windscribe uploads that never finished on some lines go through now.",
+      "Testing servers can be stopped part way: press it, and once more while it says STOP?. The servers that have answered by then are kept, fastest first.",
+      "Every server says its own town. Forty of Surfshark's were three letters, and Dubai and Chicago had another town's name.",
+      "When nothing connects, SABI-VPN says what stopped it. A provider that turned your account away is left alone for a few minutes, with a countdown, since trying sooner only makes it longer.",
+      "Iranian sites takes sites and addresses of your own, and turning it on also turns Leak protection on. About has Report a problem: a text without passwords, accounts, addresses or sites, shown to you before anything is sent."
+    ]
+  },
+  {
+    "platform": "android",
+    "version": "0.4.4",
+    "date": "2026-12-22",
+    "items": [
+      "Get servers for Surfshark and Windscribe works like NordVPN's: one tap downloads the list and pins it, and says how many servers are ready. There is no separate Pin step to wait for. Pinning all of Surfshark took about 10 seconds here, where it was 41 seconds or more.",
+      "Surfshark has Addresses per server on its page, as NordVPN has Servers per city. Windscribe pins its one address per server without asking for more.",
+      "Testing servers with the relay on works again. Its first check of your server asked an address that is filtered in Iran, so it always said \"Your relay did not answer\" and tested nothing.",
+      "Adding another account no longer starts the pin over. Servers are fetched for a provider only when it has none yet."
+    ]
+  },
+  {
+    "platform": "desktop",
+    "version": "0.4.3",
+    "date": "2026-12-22",
+    "items": [
+      "SABI-VPN opens again after unzipping it with Windows' own Extract All. Windows marked every file in a downloaded zip as from the internet, and .NET refused to load one of them, so the window never appeared and an error about Python.Runtime.dll did instead. SABI-VPN now clears that mark from its own files when it starts.",
+      "Proxy & sharing no longer breaks connecting when it points at SABI-VPN's own port. That port is still used for sign-ins and lookups, but never as the way to connect, which used to end in \"Proxy not reached\".",
+      "Windows error 87 while reading the system proxy no longer gets in the way: SABI-VPN asks again, and falls back to the registry.",
+      "Get servers for Surfshark and Windscribe now pins as it fetches, as NordVPN does, in seconds. Surfshark has a new Addresses per server setting, up to 10 for each server.",
+      "With the relay on, the bolt on a country also checks that each server carries an upload through your server. A server that answers but lets almost nothing through is marked throttled instead of staying green.",
+      "A server you picked by hand that is throttled at your server is swapped for the nearest one from the same provider that carries, in the same city first and then the same country. SABI-VPN tells you which one it used."
+    ]
+  },
+  {
+    "platform": "android",
+    "version": "0.4.3",
+    "date": "2026-12-22",
+    "items": [
+      "With the relay on, the bolt on a country also checks that each server carries an upload through your server. A server that answers but lets almost nothing through is marked throttled instead of staying green.",
+      "A server you picked by hand that is throttled at your server is swapped for the nearest one from the same provider that carries, in the same city first and then the same country. The connection says which one it used.",
+      "Pinning gets as many addresses per server as Addresses per host asks for. Surfshark used to stop at two whatever the setting, and the run is about three times faster."
+    ]
+  },
+  {
+    "platform": "desktop",
+    "version": "0.4.2",
+    "date": "2026-12-18",
+    "items": [
+      "With the relay on, Windscribe exits are fast again. Your server now reaches them by name and checks their certificate, where before it crawled at a few KB/s and apps that send a lot, like Claude, would not load.",
+      "Updating from About really updates now. Before, SABI-VPN closed and came back as the same old version, and the only way out was the zip from GitHub. If an update cannot be applied, SABI-VPN stays open and says why.",
+      "Copies before this one cannot update themselves, so install 0.4.2 by hand once. Updates after it go in place."
+    ]
+  },
+  {
+    "platform": "desktop",
+    "version": "0.4.1",
+    "date": "2026-12-16",
+    "items": [
+      "When the server you are on stops answering while SABI-VPN still says Connected, SABI-VPN notices within about half a minute and moves you to another server in the same country that does answer. The kill switch keeps holding while it moves.",
+      "If no other server answers either, it is usually your own line that is down, so SABI-VPN stays where it is and looks again after a minute, then three, then ten. Your connection comes back by itself when the line does.",
+      "Firefox VPN works as the system proxy. Windows and most apps go through it now, where before it gave an address and nothing loaded.",
+      "Firefox VPN exits whose certificate moved to a newer root no longer show as Blocked here.",
+      "With the relay on, servers are tested and chosen from the relay server, not this PC, and SABI-VPN no longer says Connected over an exit the server cannot reach.",
+      "Export through relay gives each exit its own Shadowsocks port on your server, so apps like Hiddify and v2rayNG really go through the relay.",
+      "Ping is a sort, and the default. While Testing servers runs, each country that answers comes to the top of the list with its time; when it finishes the list settles in ping order.",
+      "Turning a provider on or off in Accounts now changes the servers a country shows, not only its sign.",
+      "With the relay on, the connection card and Testing servers are outlined in the relay's green, not only its button."
+    ]
+  },
+  {
+    "platform": "desktop",
+    "version": "0.4.0",
+    "date": "2026-12-16",
+    "items": [
+      "Testing servers, in the country list: it opens a secure connection to every server and shows which are alive on your line. It signs in to nothing, so it cannot count against an account or get one locked - NordVPN included.",
+      "The bolt on a country is now the real ping, by hand: it signs in with your account, and only to the servers Testing servers found alive, a few of each provider at a time. Run Testing servers first.",
+      "Firefox VPN is a provider: sign in on Mozilla's own page inside SABI-VPN, and its 33 locations (50 GB a month) join the list.",
+      "NordVPN: choose how many servers per city to keep - any number, or every one of them (about 5,100). Ten is the default; it was three.",
+      "Split tunnelling: what goes straight out around the connection no longer counts in the transfer meter. It still shows in the host list, marked as direct.",
+      "Updating from About now updates in place and restarts SABI-VPN, instead of opening a page to download a zip. If Windows will not let a file be replaced, SABI-VPN says so after it restarts."
+    ]
+  },
+  {
+    "platform": "android",
+    "version": "0.4.2",
+    "date": "2026-12-18",
+    "items": [
+      "With the relay on, Windscribe exits are fast again. Your server now reaches them by name and checks their certificate, where before it crawled at a few KB/s and apps that send a lot would not load."
+    ]
+  },
+  {
+    "platform": "android",
+    "version": "0.4.1",
+    "date": "2026-12-16",
+    "items": [
+      "Testing servers: each country that answers comes to the top of the list with its time, and when the run ends the list sorts by ping straight away, without leaving the app first.",
+      "Export through relay gives each exit its own Shadowsocks port on your server, so apps like Hiddify and v2rayNG really go through the relay. No provider login is written into the file.",
+      "Every country has its flag, Britain included, and Midnight is true black with a stronger flag behind Home.",
+      "With the relay on (Server + exit), servers are tested and chosen from your relay server, not this phone. Testing servers still signs in to nothing, and runs while you are connected through the relay.",
+      "Server + exit signs in to each exit with its own provider's account, NordVPN included on its own port, and no longer says Connected over an exit that carries nothing.",
+      "With the relay on, the connection card and Testing servers are outlined in the relay's green, not only its button."
+    ]
+  },
+  {
+    "platform": "android",
+    "version": "0.4.0",
+    "date": "2026-12-16",
+    "items": [
+      "Firefox VPN is a provider: sign in on Mozilla's own page inside SABI-VPN, and its 33 locations (50 GB a month) join the list. With SABI-VPN already connected, the sign-in page and its calls go through it - useful where Mozilla is out of reach.",
+      "Testing servers, in the exit list: it opens a secure connection to every server and shows which are alive on your line. It signs in to nothing, so it cannot count against an account or get one locked.",
+      "The bolt on a country is the real ping: it signs in with your account, and only to the servers Testing servers found alive, a few of each provider at a time. Run Testing servers first.",
+      "NordVPN: choose how many servers per city to keep - any number, or every one of them (about 5,100). Ten is the default; it was three.",
+      "Split tunnelling: traffic that goes straight out around the connection no longer counts in the meter or in the speed shown in the notification.",
+      "The orb is the desktop's green when connected: a pale jade crown over a deep green body, where it used to turn blue.",
+      "Accounts lists only the providers you have an account for; Add account is how another one joins."
+    ]
+  }
+]

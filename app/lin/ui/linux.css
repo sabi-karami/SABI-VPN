@@ -1,0 +1,43 @@
+/* The Linux package's few differences, after app.css. */
+
+/* Not on Linux yet: the lock would have to hold from boot, and the timed
+   sweep is a PowerShell script. */
+.srow:has(> #lockdown),
+.setcap:has(+ #prefSweep),
+#prefSweep { display: none !important; }
+
+/* The window has no frame and the desktop draws no shadow round it: one line,
+   so it does not run into whatever is behind. */
+html::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12);
+}
+html[data-theme="white"]::after { box-shadow: inset 0 0 0 1px rgb(0 0 0 / .18); }
+
+/* Drawn by the processor (soft.js): the beads that turn unseen, and the
+   letters behind the settings menu, stay where they are. */
+html[data-soft] :is(.orbit, .floor > span) { animation: none !important; }
+/* The lights round the search field are four blurs, drawn afresh at every
+   step of a turn: a click on the list waited over twenty seconds for them.
+   Stopped where they start, as for prefers-reduced-motion. */
+html[data-soft] :is(.rig__glow, .rig__dark, .rig__pale, .rig__edge, .rig__keyring)::before {
+  animation-play-state: paused;
+  will-change: auto;
+}
+/* The countries are a hundred at most. Left out until they are in sight, they
+   came a moment after the scroll, and the list was empty until then. */
+html[data-soft] .sheet__list .row { content-visibility: visible; }
+/* Six hundred servers laid out again at every letter typed: only those in
+   sight are. */
+html[data-soft] #prefs .xp__row {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 46px;
+}
+
+/* The space under Proxy | Tunnel: it is in the page's own sheet, and falls
+   through the bottom of the card, which has nothing to hold it. */
+#prefs #prefRouteWith { display: flow-root; }

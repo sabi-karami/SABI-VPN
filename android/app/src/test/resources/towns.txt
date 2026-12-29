@@ -1,0 +1,265 @@
+ad Andorra la Vella
+ad Les Escaldes
+ae Dubai
+ae Fujairah
+af Kabul
+ag Saint John
+al Tirana
+am Yerevan
+ao Luanda
+aq Troll
+ar Buenos Aires
+at Vienna
+au Adelaide
+au Brisbane
+au Melbourne
+au Perth
+au Sydney
+az Baku
+ba Novi Travnik
+ba Sarajevo
+bb Bridgetown
+bd Dhaka
+be Antwerp
+be Brussels
+bf Ouagadougou
+bg Sofia
+bh Manama
+bj Porto Novo
+bm Hamilton
+bn Bandar Seri Begawan
+bn Begawan
+bo La Paz
+bo Sucre
+br Sao Paulo
+bs Bahamas
+bs Nassau
+bt Thimphu
+bw Gaborone
+bz Belmopan
+ca Calgary
+ca Halifax
+ca Montreal
+ca Toronto
+ca Vancouver
+ca Winnipeg
+ch Zurich
+cl Santiago
+co Bogota
+cr San Jose
+cv Praia
+cy Limassol
+cy Nicosia
+cz Prague
+de Berlin
+de Frankfurt
+de Frankfurt am Main
+de Hamburg
+de Munich
+dk Copenhagen
+do Santo Domingo
+dz Algiers
+ec Quito
+ee Tallinn
+eg Cairo
+es Barcelona
+es Madrid
+es Valencia
+et Addis Ababa
+fi Helsinki
+fj Suva
+fr Bordeaux
+fr Marseille
+fr Paris
+fr Strasbourg
+ge Tbilisi
+gh Accra
+gl Nuuk
+gm Banjul
+gr Athens
+gt Guatemala City
+gu Hagatna
+gy Georgetown
+hk Hong Kong
+hn Tegucigalpa
+hr Zagreb
+hu Budapest
+id Jakarta
+ie Dublin
+il Ashdod
+il Tel Aviv
+im Douglas
+in Delhi
+in Fake Mumbai
+in Mumbai
+iq Baghdad
+is Reykjavik
+it Milan
+it Palermo
+it Rome
+je Saint Helier
+jm Kingston
+jo Amman
+jp Osaka
+jp Tokyo
+ke Nairobi
+kg Bishkek
+kh Phnom Penh
+km Moroni
+kr Seoul
+kw Kuwait City
+ky George Town
+kz Astana
+kz Oral
+la Vientiane
+lb Beirut
+lc Castries
+li Vaduz
+lk Colombo
+lr Monrovia
+lt Vilnius
+lu Luxembourg
+lu Steinsel
+lv Riga
+ly Tripoli
+ma Rabat
+mc Monte Carlo
+md Chisinau
+me Podgorica
+mg Antananarivo
+mk Skopje
+mm Naypyidaw
+mn Ulaanbaatar
+mo Macao
+mo Macau
+mr Nouakchott
+mt Valletta
+mu Port Louis
+mv Male
+mw Lilongwe
+mx Mexico
+mx Queretaro
+my Kuala Lumpur
+mz Maputo
+ng Lagos
+nl Amsterdam
+nl Rotterdam
+no Oslo
+np Kathmandu
+nz Auckland
+pa Panama
+pa Panama City
+pe Lima
+pg Port Moresby
+ph Manila
+pk Karachi
+pl Gdansk
+pl Warsaw
+pr San Juan
+pt Lisbon
+pt Porto
+py Asuncion
+py Asunción
+qa Doha
+ro Bucharest
+rs Belgrade
+ru Fake St Petersburg
+sa Riyadh
+sc Victoria
+se Stockholm
+sg Singapore
+si Ljubljana
+sk Bratislava
+sl Freetown
+sn Dakar
+so Mogadishu
+sr Paramaribo
+sv San Salvador
+td NDjamena
+th Bangkok
+tj Dushanbe
+tn Tunis
+tr Istanbul
+tt Port of Spain
+tw Taipei
+tz Dodoma
+ua Kyiv
+uk Edinburgh
+uk Glasgow
+uk London
+uk Manchester
+us Albuquerque
+us Anchorage
+us Ashburn
+us Atlanta
+us Baltimore
+us Bend
+us Billings
+us Boise
+us Boston
+us Buffalo
+us Burlington
+us Charleston
+us Charlotte
+us Cheyenne
+us Chicago
+us Cleveland
+us Columbus
+us Dallas
+us Denver
+us Des Moines
+us Detroit
+us Fargo
+us Honolulu
+us Houston
+us Huntington
+us Indianapolis
+us Jackson
+us Kansas City
+us Las Vegas
+us Latham
+us Lewiston
+us Little Rock
+us Los Angeles
+us Louisville
+us McAllen
+us Miami
+us Milwaukee
+us Minneapolis
+us Montgomery
+us Monticello
+us Nashua
+us Nashville
+us New Haven
+us New Jersey
+us New Orleans
+us New York
+us Oklahoma City
+us Omaha
+us Philadelphia
+us Phoenix
+us Pittsburgh
+us Portland
+us Providence
+us Raleigh
+us Saint Louis
+us Salt Lake City
+us San Francisco
+us San Jose
+us Santa Clara
+us Seattle
+us Sioux Falls
+us South Bend
+us Tampa
+us Trenton
+us Washington DC
+us Wichita
+us Wilmington
+uy Montevideo
+uz Tashkent
+ve Caracas
+vn Hanoi
+vn Ho Chi Minh City
+ye Sanaa
+za Johannesburg
+zm Lusaka

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Both looks of the ring and the way between them. The launcher plays the
+     way, and only when the state changes: not when it draws the widget again. -->
+<animated-selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/widget_whole" android:state_checked="true" android:drawable="@drawable/widget_ring_whole" />
+    <item android:id="@+id/widget_broken" android:drawable="@drawable/widget_ring_open" />
+    <transition android:fromId="@id/widget_broken" android:toId="@id/widget_whole" android:drawable="@drawable/widget_close" />
+    <transition android:fromId="@id/widget_whole" android:toId="@id/widget_broken" android:drawable="@drawable/widget_open" />
+</animated-selector>

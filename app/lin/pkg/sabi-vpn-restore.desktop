@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=SABI-VPN proxy clean-up
+Comment=Puts the proxy setting back if the PC went off while SABI-VPN was connected
+Exec=sabi-vpn --restore-proxy
+NoDisplay=true
+Terminal=false

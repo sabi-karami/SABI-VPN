@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_connect">Quick connect</string>
+    <string name="widget_says">Connect and disconnect from the home screen</string>
+</resources>

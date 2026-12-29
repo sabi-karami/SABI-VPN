@@ -1,0 +1,22 @@
+#!/bin/sh
+set -e
+
+# SABI-VPN's own copy of the system's Python (see /usr/bin/sabi-vpn). Made again
+# when Python is updated, by the triggers file.
+refresh() {
+    dir=/usr/lib/sabi-vpn/bin
+    real=$(readlink -f /usr/bin/python3) || return 0
+    mkdir -p "$dir"
+    rm -f "$dir/sabi-vpn-python.new"
+    if install -m 0755 "$real" "$dir/sabi-vpn-python.new" \
+        && "$dir/sabi-vpn-python.new" -c 'import gi, ssl, ctypes' 2>/dev/null; then
+        mv -f "$dir/sabi-vpn-python.new" "$dir/sabi-vpn-python"
+    else
+        rm -f "$dir/sabi-vpn-python.new" "$dir/sabi-vpn-python"
+    fi
+}
+
+case "$1" in
+    configure|triggered) refresh ;;
+esac
+exit 0

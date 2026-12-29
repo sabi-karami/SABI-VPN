@@ -1,0 +1,11 @@
+/* The two small windows, the speed and the widget. Windows rounds the corners
+   of its windows and draws a line round them; here the page does both. A
+   window that cannot be seen through (gtkwin.composited) stays square. */
+/* A picture of nothing rather than `transparent`: with no background of its
+   own the root is given the body's, corners and all. */
+html[data-card] { background: linear-gradient(transparent, transparent); }
+html[data-card] body { border-radius: 10px; }
+.ground {
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 14%, transparent);
+}

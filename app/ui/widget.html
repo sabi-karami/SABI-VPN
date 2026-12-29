@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SABI-VPN widget</title>
+<!-- The desktop widget: SABI-VPN's mark, with the country's flag for its disc
+     and the connection for its ring. The same drawing, and the same moves, as
+     the one on Android's home screen (SabiVpnWidget.kt).
+
+     It knows nothing of its own. The main window says what to show, colours
+     included (tellWidget in app.js, through Api.widgetFace), and pressing the
+     flag asks that window to do what its own button would. -->
+<style>
+  @font-face {
+    font-family: 'IBM Plex Sans SABI-VPN';
+    src: url('fonts/IBMPlexSans-Variable.woff2') format('woff2');
+    font-weight: 100 700;
+  }
+  :root {
+    --card: #000; --text: #f5f5f8; --off: #8e909e;
+    --ok: #61efbf; --work: #ffc761; --fail: #ff8f9b;
+    --tint: var(--off);
+    --swing: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  :root[data-state='busy'] { --tint: var(--work); }
+  :root[data-state='on'] { --tint: var(--ok); }
+  :root[data-state='fail'] { --tint: var(--fail); }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; background: var(--card); }
+  body {
+    position: relative; color: var(--text); cursor: default;
+    font-family: 'IBM Plex Sans SABI-VPN', 'Segoe UI', sans-serif;
+    -webkit-user-select: none; user-select: none;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Everything but the flag: what the widget is dragged by, and a click on it
+     opens SABI-VPN. Under the rest, which lets the pointer through to it. */
+  .ground { position: absolute; inset: 0; }
+
+  .disc {
+    position: absolute; left: 10px; top: 50%; width: 56px; height: 56px;
+    margin-top: -28px; border: 0; background: none; border-radius: 50%;
+    outline: none; cursor: pointer;
+    transition: transform 380ms cubic-bezier(0.3, 1.7, 0.5, 1);
+  }
+  .disc:active { transform: scale(0.9); transition: transform 110ms ease-out; }
+  .disc:focus-visible { box-shadow: 0 0 0 2px var(--tint); }
+
+  .flag {
+    position: absolute; inset: 14.5%; border-radius: 50%; overflow: hidden;
+    background: color-mix(in srgb, var(--text) 24%, var(--card));
+    filter: saturate(0) brightness(0.62);
+    transition: filter 620ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  :root[data-state='busy'] .flag { filter: saturate(0.45) brightness(0.74); }
+  :root[data-state='on'] .flag { filter: saturate(0.95) brightness(0.88); }
+  .flag i {
+    position: absolute; inset: 0; background: center / cover no-repeat;
+    opacity: 0; transition: opacity 520ms ease;
+  }
+  .flag i.is-up { opacity: 1; }
+  /* The folds, laid over it as on the home's flag (app.css). */
+  .flag::after {
+    content: ''; position: absolute; inset: 0;
+    background: url('flag-silk.png') center / 100% 100% no-repeat;
+    mix-blend-mode: hard-light; opacity: 0.42;
+  }
+
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .line { fill: var(--tint); transition: fill 260ms ease; }
+
+  .words {
+    position: absolute; left: 80px; right: 14px; top: 50%;
+    transform: translateY(-50%); pointer-events: none;
+  }
+  .place {
+    font-size: 16px; line-height: 21px; font-weight: 700; letter-spacing: -0.015em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .state { position: relative; height: 17px; font-size: 12.5px; line-height: 17px; font-weight: 500; }
+  .state span { position: absolute; left: 0; top: 0; white-space: nowrap; }
+</style>
+</head>
+<body>
+  <div class="ground pywebview-drag-region" id="ground" title="Open SABI-VPN"></div>
+  <button class="disc" id="disc" type="button" aria-label="Connect">
+    <span class="flag"><i></i><i></i></span>
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <path class="line" id="line"/>
+    </svg>
+  </button>
+  <div class="words" aria-live="polite">
+    <div class="place" id="place"></div>
+    <div class="state" id="state"></div>
+  </div>
+<script src="mercury.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const root = document.documentElement;
+  const SWING = 'cubic-bezier(0.22, 1, 0.36, 1)';
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const now = { state: '', code: null, said: '', place: '' };
+
+  /* The ring is a drop of mercury (mercury.js): told what state it is in and
+     left to get there. Drawn only while it is moving. */
+  const drop = new Mercury('off');
+  const draw = () => $('line').setAttribute('d', drop.path());
+  let last = 0;
+
+  function flow(t) {
+    const dt = last ? Math.min(0.04, (t - last) / 1000) : 1 / 120;
+    last = t;
+    slosh(dt);
+    drop.step(dt);
+    draw();
+    if (drop.still && !from) last = 0; else requestAnimationFrame(flow);
+  }
+
+  function ring(state, still) {
+    drop.set(state);
+    if (still && drop.want.hold || calm.matches) { drop.rest(); draw(); return; }
+    if (!last) requestAnimationFrame(flow);
+  }
+
+  /* Pulled about by the card: a weight on a spring goes after the pointer,
+     and what that weight is put through the mercury is put through. */
+  let from = null;                       // where the card was taken hold of
+  const hand = { x: 0, y: 0 };           // where the pointer is from there
+  const lag = { x: 0, y: 0, vx: 0, vy: 0 };
+  function slosh(dt) {
+    const w = 22, most = 1500;
+    const go = (x, v) => {
+      const a = w * w * (hand[x] - lag[x]) - 2 * w * lag[v];
+      lag[v] += a * dt; lag[x] += lag[v] * dt;
+      return Math.abs(a) < 20 ? 0 : Math.max(-most, Math.min(most, -a * 0.16));
+    };
+    drop.pushX = go('x', 'vx');
+    drop.pushY = go('y', 'vy');
+  }
+
+  function flag(code) {
+    const [a, b] = document.querySelectorAll('.flag i');
+    const up = a.classList.contains('is-up') ? a : b;
+    const next = up === a ? b : a;
+    up.classList.remove('is-up');
+    if (!code) return;
+    next.style.backgroundImage = `url("flags/${code}.svg")`;
+    next.classList.add('is-up');
+  }
+
+  function say(text, still) {
+    const box = $('state');
+    const was = box.lastElementChild;
+    const next = document.createElement('span');
+    next.textContent = text;
+    next.style.color = 'var(--tint)';
+    box.append(next);
+    if (still || calm.matches) { if (was) was.remove(); return; }
+    if (was) {
+      was.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-30%)' }],
+        { duration: 120, easing: 'ease-in', fill: 'forwards' }).finished.then(() => was.remove(), () => was.remove());
+    }
+    next.animate([{ opacity: 0, transform: 'translateY(70%)' }, { opacity: 1, transform: 'none' }],
+      { duration: 420, delay: 90, easing: SWING, fill: 'backwards' });
+  }
+
+  /* A long name gets smaller before it is cut short. */
+  function fit(el) {
+    for (let px = 16; px >= 12; px -= 0.5) {
+      el.style.fontSize = px + 'px';
+      if (el.scrollWidth <= el.clientWidth) return;
+    }
+  }
+
+  window.onFace = (f) => {
+    if (!f || !f.state) return;
+    const still = !now.state;          // the first one is not a change
+    for (const [name, value] of Object.entries(f.ink || {})) root.style.setProperty('--' + name, value);
+    if (f.place !== now.place) { $('place').textContent = f.place; fit($('place')); }
+    if (f.code !== now.code) flag(f.code);
+    if (f.state !== now.state) {
+      // What is said now leaves in the colour it was said in.
+      const was = $('state').lastElementChild;
+      if (was && f.said !== now.said) was.style.color = getComputedStyle(was).color;
+      root.dataset.state = f.state;
+      ring(f.state, still);
+      $('disc').setAttribute('aria-label',
+        { busy: 'Cancel', on: 'Disconnect' }[f.state] || 'Connect');
+    }
+    if (f.said !== now.said) say(f.said, still);
+    Object.assign(now, { state: f.state, code: f.code, said: f.said, place: f.place });
+  };
+
+  $('disc').addEventListener('click', () => window.pywebview.api.press());
+
+  /* Moved or clicked: the window goes along with the pointer, so only where
+     the pointer is on the screen tells the two apart. */
+  $('ground').addEventListener('mousedown', (e) => {
+    if (e.button !== 0) return;
+    from = [e.screenX, e.screenY];
+    Object.assign(hand, { x: 0, y: 0 });
+    Object.assign(lag, { x: 0, y: 0, vx: 0, vy: 0 });
+  });
+  window.addEventListener('mousemove', (e) => {
+    if (!from) return;
+    hand.x = e.screenX - from[0];
+    hand.y = e.screenY - from[1];
+    if (!last && !calm.matches) { drop.still = false; requestAnimationFrame(flow); }
+  });
+  window.addEventListener('mouseup', (e) => {
+    if (!from) return;
+    const far = Math.hypot(e.screenX - from[0], e.screenY - from[1]) > 4;
+    from = null;
+    if (far) window.pywebview.api.moved(); else window.pywebview.api.open();
+  });
+  window.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  document.fonts.ready.then(() => fit($('place')));
+  draw();
+  const hello = () => window.pywebview.api.ready().then(window.onFace);
+  if (window.pywebview && window.pywebview.api) hello();
+  else window.addEventListener('pywebviewready', hello);
+</script>
+</body>
+</html>

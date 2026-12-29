@@ -1,0 +1,16 @@
+#!/bin/sh
+# SABI-VPN. With --demo, a copy with made-up servers that touches nothing.
+#
+# It runs on a copy of the system's Python kept for it alone (see postinst).
+# Split tunnelling and the tunnel itself tell programs apart by their file, and
+# on the shared one every Python program would pass for SABI-VPN. A copy that is
+# not the system's current Python is not used.
+here=/usr/lib/sabi-vpn
+python=$here/bin/sabi-vpn-python
+if ! cmp -s "$python" /usr/bin/python3; then
+    python=/usr/bin/python3
+fi
+if [ "$1" = --restore-proxy ] && [ ! -e "${XDG_DATA_HOME:-$HOME/.local/share}/SABI-VPN/.state/system-proxy-before.json" ]; then
+    exit 0
+fi
+exec "$python" "$here/app/main.py" "$@"

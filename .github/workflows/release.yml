@@ -1,0 +1,103 @@
+# A tag becomes one release with every app in it: the Windows zip, the APK for
+# phones and TVs, and the Ubuntu package.
+#
+#   git tag v0.5.0 && git push origin v0.5.0
+#
+# The apps are built by the workflows that build them on every push, called
+# rather than copied, and nothing is published until all of them are done: a
+# test that fails in one stops the release of all. The page is made in one
+# step with every file on it, so no copy looking for an update finds it half
+# there.
+#
+# The names of the files are what the installed apps look for (app/updates.py,
+# app/lin/host.py, Updates.kt): change one and the copies out there stop
+# hearing of new versions.
+name: release
+
+on:
+  push:
+    tags: ['v[0-9]*']
+
+permissions:
+  contents: read
+
+jobs:
+  # The tag names the version the phone will show, so it has to be the one
+  # the build carries: v0.5.0 releases versionName 0.5.0 or nothing.
+  version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: tag matches versionName, and the version has its What's new
+        run: |
+          want="${GITHUB_REF_NAME#v}"
+          have=$(sed -n 's/^ *versionName = "\(.*\)".*/\1/p' android/app/build.gradle.kts)
+          echo "tag $want, build.gradle.kts $have"
+          test "$want" = "$have"
+          python3 .github/release-notes.py "$GITHUB_REF_NAME"
+
+  android:
+    needs: version
+    uses: ./.github/workflows/android.yml
+    with:
+      release: true
+    secrets: inherit
+
+  desktop:
+    needs: version
+    uses: ./.github/workflows/desktop-release.yml
+
+  publish:
+    needs: [android, desktop]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      # The server's installer is a file of the repo, not of a build. It rides
+      # on every release: the apps point at latest/download/install-server.sh.
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            tunnel/install-server.sh
+            whatsnew.json
+            .github/release-notes.py
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: files
+          merge-multiple: true
+
+      - name: Name the APK, and check every file
+        working-directory: files
+        run: |
+          mv app-release.apk "sabi-vpn-android-$GITHUB_REF_NAME.apk"
+          ls -l
+          test -s "SABI-VPN-windows-x64-$GITHUB_REF_NAME.zip"
+          test -s "sabi-vpn_${GITHUB_REF_NAME#v}-1_amd64.deb"
+          # Windows writes its checksum file with a carriage return at the end.
+          for f in *.sha256; do tr -d '\r' < "$f" | sha256sum --check -; done
+          test "$(ls *.sha256 | wc -l)" = 2
+
+      - name: Publish
+        run: |
+          python3 .github/release-notes.py "$GITHUB_REF_NAME" > text.md
+          gh release create "$GITHUB_REF_NAME" files/* tunnel/install-server.sh \
+            --verify-tag --latest --title "SABI-VPN ${GITHUB_REF_NAME#v}" --notes-file text.md
+
+      # A copy from before 0.5.0 looks only at tags of its own app, and would
+      # never hear of v0.5.0. This release is there under those two names as
+      # well, once: from 0.5.0 on, a copy knows the shared tag. They have to
+      # stay, or older copies stop updating. After the real one, so that a
+      # fault here costs only this.
+      - name: Let copies from before 0.5.0 find it
+        if: github.ref_name == 'v0.5.0'
+        run: |
+          page="https://github.com/$GITHUB_REPOSITORY/releases/tag/$GITHUB_REF_NAME"
+          text="This is [SABI-VPN 0.5.0]($page) again, for copies older than 0.5.0 that update themselves. To download it yourself, use [that page]($page)."
+          gh release create desktop-v0.5.0 files/SABI-VPN-windows-x64-* \
+            --target "$GITHUB_SHA" --latest=false --title "SABI-VPN 0.5.0, for older Windows copies" --notes "$text"
+          gh release create android-v0.5.0 files/sabi-vpn-android-* \
+            --target "$GITHUB_SHA" --latest=false --title "SABI-VPN 0.5.0, for older Android copies" --notes "$text"

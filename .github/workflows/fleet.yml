@@ -1,0 +1,60 @@
+# The public server list the apps read when a provider's own API is blocked:
+# names and addresses of Surfshark's, Windscribe's, NordVPN's and Firefox
+# VPN's servers, as those publish them. No account takes part.
+#
+# It goes to the branch `fleet`, which holds that one file and one commit, and
+# the apps fetch it from there (fleetURLs in mobile/core/fleet.go). Renaming
+# the branch, the file or the repository cuts off every app already installed.
+name: fleet
+
+on:
+  schedule:
+    - cron: '17 3,15 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: fleet
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: mobile/core/go.mod
+          cache-dependency-path: mobile/core/go.sum
+
+      # What a provider does not answer for this time, or answers with far
+      # fewer servers than before, is kept from here. The first run has no
+      # branch yet and starts from the list the app carries.
+      - name: the list before this one
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          if git fetch --depth 1 origin fleet; then
+            git show FETCH_HEAD:fleet.json > "$RUNNER_TEMP/was.json"
+          else
+            gunzip -c mobile/core/fleet/fleet.json.gz > "$RUNNER_TEMP/was.json"
+          fi
+
+      - name: ask the providers
+        working-directory: mobile/core
+        run: go run ./cmd/fleet -was "$RUNNER_TEMP/was.json" -out "$RUNNER_TEMP/out"
+
+      # One commit, replaced each time: half a megabyte twice a day would
+      # otherwise be in every clone for good.
+      - name: publish
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP/out"
+          rm fleet.json.gz
+          git init -q -b fleet
+          git add fleet.json
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -qm "Server list of $(date -u +%F)"
+          git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" fleet
