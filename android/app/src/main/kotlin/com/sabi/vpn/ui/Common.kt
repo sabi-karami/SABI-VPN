@@ -87,6 +87,8 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -671,7 +673,8 @@ fun Field(
                     else VisualTransformation.None,
                 keyboardOptions = KeyboardOptions(keyboardType =
                     if (secret) KeyboardType.Password else keyboard, autoCorrectEnabled = false),
-                modifier = Modifier.fillMaxWidth(),
+                // The placeholder is only drawn: a screen reader needs it said.
+                modifier = Modifier.fillMaxWidth().semantics { contentDescription = placeholder },
             )
         }
         if (secret) {

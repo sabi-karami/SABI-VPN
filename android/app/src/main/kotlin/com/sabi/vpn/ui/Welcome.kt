@@ -117,7 +117,7 @@ fun Welcome(
                 Spacer(Modifier.height(12.dp))
                 Rise(400) {
                     Choice(Glyph.tower, "My own server",
-                        "A server of yours behind Cloudflare. Set its domain and password.",
+                        "Paste the relay:// key its installer printed, or set its address and password.",
                         onClick = onServer)
                 }
             }

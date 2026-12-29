@@ -54,7 +54,7 @@ def find(text, whole=False):
 
 def give_up(why):
     shot('gave-up')
-    print(sh('adb logcat -d -t 200', ok=False)[-8000:])
+    print(sh('adb logcat -d -t 2000 | grep -i sabi | tail -40', ok=False)[-5000:])
     raise SystemExit(f"{why}; on screen: {[n.get('text') for n in nodes() if n.get('text')]}")
 
 
@@ -108,7 +108,7 @@ n = scroll_to('My own server')
 shot('welcome')
 tap(n)
 wait('Your own tunnel')
-scroll_to('Server IP, domain or relay:// key')
+scroll_to('Save', whole=True)
 field = next(n for n in nodes() if n.get('class') == 'android.widget.EditText')
 tap(field)
 adb(f'input text {key}')
