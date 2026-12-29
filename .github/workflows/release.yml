@@ -67,6 +67,8 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
+          # The apps only: the phone test leaves its screenshots here too.
+          pattern: '{relay-apk,sabi-vpn-*}'
           path: files
           merge-multiple: true
 
